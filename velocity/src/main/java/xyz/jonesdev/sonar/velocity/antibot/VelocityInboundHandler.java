@@ -23,6 +23,10 @@ import com.velocitypowered.proxy.protocol.packet.ServerLoginPacket;
 import io.netty.channel.ChannelHandlerContext;
 import org.jetbrains.annotations.NotNull;
 import xyz.jonesdev.sonar.common.InboundHandlerAdapter;
+import xyz.jonesdev.sonar.common.InboundHandler;
+import xyz.jonesdev.sonar.common.verification.TransferTarget;
+import xyz.jonesdev.sonar.velocity.extended.ExtendedRuntime;
+import static xyz.jonesdev.sonar.api.antibot.ChannelPipelines.SONAR_BANDWIDTH;
 
 import java.net.InetSocketAddress;
 
@@ -38,10 +42,19 @@ final class VelocityInboundHandler extends InboundHandlerAdapter {
         ctx.pipeline().remove(this);
       } else {
         handleHandshake(ctx, handshake.getServerAddress(), handshake.getProtocolVersion().getProtocol());
+        ctx.channel().attr(TransferTarget.HANDSHAKE_PORT).set(handshake.getPort());
       }
     } else if (msg instanceof ServerLoginPacket serverLogin) {
       // Deject this pipeline and let Sonar process the login packet
       ctx.pipeline().remove(this);
+      // Exact trusted nicknames bypass Sonar before IP, queue, blacklist, or captcha checks.
+      // Velocity still processes the original login packet, including ordinary authentication.
+      if (protocolVersion != null && !protocolVersion.isUnknown() && ExtendedRuntime.bypass(serverLogin.getUsername())) {
+        if (ctx.pipeline().context(SONAR_BANDWIDTH) != null) ctx.pipeline().remove(SONAR_BANDWIDTH);
+        if (ctx.pipeline().context(InboundHandler.class) != null) ctx.pipeline().remove(InboundHandler.class);
+        ctx.fireChannelRead(msg);
+        return;
+      }
       // Make sure to use the potentially modified, original IP
       final MinecraftConnection minecraftConnection = ctx.pipeline().get(MinecraftConnection.class);
       final InetSocketAddress socketAddress = (InetSocketAddress) minecraftConnection.getRemoteAddress();

@@ -28,6 +28,13 @@ public class LibraryLoader {
   public void loadLibraries(final @NotNull LibraryManager libraryManager, final @NotNull SonarPlatform platform) {
     libraryManager.addMavenCentral();
     libraryManager.addJitPack();
+
+    // The distributed Extended Velocity jar embeds these exact runtime libraries.
+    // Standard Gradle builds without the marker retain the upstream loader.
+    if (platform == SonarPlatform.VELOCITY
+      && LibraryLoader.class.getResource("/sonar-extended-embedded-libraries.txt") != null) {
+      return;
+    }
     libraryManager.loadLibraries(
       // Simple-YAML
       Library.builder()

@@ -26,6 +26,8 @@ import xyz.jonesdev.sonar.api.database.model.VerifiedPlayer;
 import xyz.jonesdev.sonar.api.event.impl.UserBlacklistedEvent;
 import xyz.jonesdev.sonar.api.event.impl.UserVerifyFailedEvent;
 import xyz.jonesdev.sonar.api.event.impl.UserVerifySuccessEvent;
+import xyz.jonesdev.sonar.common.InboundHandler;
+import xyz.jonesdev.sonar.api.SonarPlatform;
 import xyz.jonesdev.sonar.common.netty.MinecraftVarInt21FrameDecoder;
 import xyz.jonesdev.sonar.common.netty.MinecraftVarIntLengthEncoder;
 import xyz.jonesdev.sonar.common.protocol.SonarPacketDecoder;
@@ -45,6 +47,7 @@ public abstract class VerificationHandler implements SonarPacketListener {
   protected static final Random RANDOM = new Random();
 
   protected final void finishVerification() {
+    if (user.channel().attr(TransferTarget.FINISHED).setIfAbsent(true) != null) return;
     GlobalSonarStatistics.totalSuccessfulVerifications++;
 
     // Add verified player to the database
@@ -60,14 +63,32 @@ public abstract class VerificationHandler implements SonarPacketListener {
       && Sonar.get0().getConfig().getGeneralConfig().getBoolean("verification.transfer.enabled")) {
       // Use the original handshake hostname if configured and available (for forced hosts / proxy setups),
       // otherwise fall back to the configured destination host.
-      final String hostname = user.getHostname();
-      final boolean useHandshake = Sonar.get0().getConfig().getGeneralConfig()
-        .getBoolean("verification.transfer.use-handshake-hostname");
-      final String destinationHost = useHandshake && hostname != null && !hostname.isEmpty()
-        ? hostname
-        : Sonar.get0().getConfig().getGeneralConfig().getString("verification.transfer.destination-host");
-      final int destinationPort = Sonar.get0().getConfig().getGeneralConfig().getInt("verification.transfer.destination-port");
-      final TransferPacket transferPacket = new TransferPacket(destinationHost, destinationPort);
+      final var config = Sonar.get0().getConfig().getGeneralConfig();
+      final boolean velocity = Sonar.get0().getPlatform() == SonarPlatform.VELOCITY;
+      final boolean useOriginalHost = config.getBoolean("verification.transfer.use-handshake-hostname");
+      if (velocity && useOriginalHost && !TransferTarget.originAcceptsTransfers()) {
+        user.disconnect(Sonar.get0().getConfig().getVerification().getVerificationSuccess());
+        return;
+      }
+      final TransferTarget target = TransferTarget.select(
+        useOriginalHost,
+        velocity && config.getBoolean("verification.transfer.use-original-port"),
+        user.getHostname(), user.channel().attr(TransferTarget.HANDSHAKE_PORT).get(),
+        config.getString("verification.transfer.destination-host"),
+        config.getInt("verification.transfer.destination-port"));
+      if (target == null) {
+        Sonar.get0().getLogger().warn("Invalid transfer endpoint; player may reconnect manually.");
+        user.disconnect(Sonar.get0().getConfig().getVerification().getVerificationSuccess());
+        return;
+      }
+      final TransferPacket transferPacket = new TransferPacket(target.host(), target.port());
+      // The verification cache was already committed. Release this verification slot
+      // before the client reconnects; remove the old cleanup handler so it cannot
+      // remove the new session's IP tracking during channelInactive.
+      if (velocity && !user.isGeyser() && user.channel().pipeline().context(InboundHandler.class) != null) {
+        user.channel().pipeline().remove(InboundHandler.class);
+        Sonar.get0().getAntiBot().getConnected().remove(user.getInetAddress());
+      }
       // Send the transfer packet to the player (and close the channel if on Java Edition)
       if (user.isGeyser()) {
         user.write(transferPacket);

@@ -1,79 +1,133 @@
-<div align="center">
-  <!-- Introduction -->
-  <h1>💫 Sonar</h1>
-  Lightweight and easy-to-use anti-bot plugin for your Minecraft server.
-  <br>
-  Sonar keeps your server safe from common and even sophisticated bot attacks.
-  <br><br>
+# 🛡️ Sonar Extended
 
-  <!-- Badges & icons -->
-  [![](https://github.com/jonesdevelopment/sonar/actions/workflows/gradle.yml/badge.svg)](https://github.com/jonesdevelopment/sonar/actions/workflows/gradle.yml)
-  [![](https://www.codefactor.io/repository/github/jonesdevelopment/sonar/badge/main)](https://www.codefactor.io/repository/github/jonesdevelopment/sonar/overview/main)
-  [![](https://img.shields.io/github/v/release/jonesdevelopment/sonar)](https://github.com/jonesdevelopment/sonar/releases)
-  [![](https://img.shields.io/github/issues/jonesdevelopment/sonar)](https://github.com/jonesdevelopment/sonar/issues)
-  [![](https://img.shields.io/discord/923308209769426994.svg?logo=discord)](https://sonar.top/discord)
-  [![](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-  <br>
-  <!-- Quick navigation -->
-  [Releases](https://github.com/jonesdevelopment/sonar/releases)
-  |
-  [Issues](https://github.com/jonesdevelopment/sonar/issues)
-  |
-  [Pull Requests](https://github.com/jonesdevelopment/sonar/pulls)
-  |
-  [Discord](https://sonar.top/discord)
-  |
-  [License](https://github.com/jonesdevelopment/sonar/?tab=readme-ov-file#license)
-  |
-  [Documentation](https://docs.jonesdev.xyz/)
-</div>
+**A feature-focused, open-source fork of [Sonar](https://github.com/jonesdevelopment/sonar) for Velocity.**
 
-> ### Notice about Sonar 3.0
-> 
-> If you want more robust protection, better performance, and awesome new features, check out Sonar 3.0 at https://sonar.top/!
-> You can read more about what sets Sonar 3.0 apart from Sonar 2.0 [here](<https://sonar.top/docs/features>).
+[![Target](https://img.shields.io/badge/Minecraft%20Java-1.21.11-4caf50)](https://www.minecraft.net/)
+[![Platform](https://img.shields.io/badge/Velocity-3.4%20%2F%203.5-blue)](https://papermc.io/software/velocity)
+[![License](https://img.shields.io/badge/License-GPL--3.0-blue)](../LICENSE)
 
-## Design and Goal
-* Effective, lightweight, and easy-to-use
-* No unnecessary features and clean code
-* Protection against all kinds of bot attacks
-* No player should be annoyed by any sort of [CAPTCHA](https://en.wikipedia.org/wiki/CAPTCHA)
-* No sort of checking for VPNs or proxies
-* Multi-platform support (See [supported versions](https://docs.jonesdev.xyz/sonar/supported-versions))
+Sonar Extended retains the original Sonar anti-bot engine, with extra configuration for trusted player names and automatic reconnect/backend routing. It is an independent fork, not an official Jones Development release.
 
-## Checks
-Sonar analyzes a player's behavior before joining the actual server, therefore stopping malicious traffic from ever reaching the backend. It is supposed to be an instant, powerful, and simple method of verification that should prevent all typical and advanced types of bots.
+**Current version:** `2.1.55-extended.2`, based on upstream Sonar 2.1.55 (commit `aae300162832fb5264aef14e25c08f164cf8b668`).
 
-1. Sonar sends the player to a lightweight fake server when they connect for the first time.
-2. Sonar verifies that players obey the laws of Minecraft's physics, including gravity and proper block collision.
-3. Sonar verifies that players send legitimate packets when interacting with vehicles (e.g. boats).
-4. Sonar makes sure that players send legitimate packets according to the [vanilla Minecraft protocol](<https://minecraft.wiki/w/Java_Edition_protocol/>).
+[Releases](https://github.com/Novtyx/sonar-extended/releases) · [Installation (English)](#installation) · [Инструкция (русский)](#инструкция)
 
-Sonar also protects against spambot attacks since it queues the incoming connections, therefore making it technically impossible to have a ton of bots join the server at the same time.
+## Features
 
-### False positives
-Sonar is unlikely to ever falsely prevent a player from joining the server since Minecraft uses the TCP protocol, which means that packets are always sent in the correct order. Therefore, lag or ping should not affect the bot check.
-If you or one of your players experiences a false positive, make sure to report it by opening a [GitHub issue](https://github.com/jonesdevelopment/sonar/issues/new/choose) or a ticket on the [Discord server](https://sonar.top/discord/).
+- Original Sonar verification, map CAPTCHA, connection queue, rate limits, protocol checks, blacklists and statistics.
+- Native Minecraft Transfer for Java 1.20.5+, preserving the public hostname and port; the player reconnects to Velocity before joining a real backend.
+- Separate `whitelist.yml` for exact, case-insensitive trusted nicknames.
+- Configurable initial-server routing by virtual host; native Velocity fallback if no configured registered server exists.
+- Reload extension settings without restarting; invalid edits keep the previous valid configuration.
+- Embedded standard runtime libraries in the distributed Velocity JAR.
 
-## Sponsors
-If you are interested in sponsoring this project, please contact me via [Discord](https://sonar.top/discord/).
+## Installation
 
-### Past Sponsors
+1. Download **Sonar-Extended-Velocity-2.1.55-extended.2.jar** from [Releases](https://github.com/Novtyx/sonar-extended/releases).
+2. Stop Velocity, back up your existing Sonar JAR and `plugins/sonar` directory, and replace the old JAR. **Do not install both Sonar and Sonar Extended.** They intentionally share the plugin ID and data directory.
+3. Use Java 21 and a compatible Velocity build. Tested on **Velocity 3.4.0-SNAPSHOT build 563 and 3.5.1 build 615**, targeting Minecraft Java 1.21.11 (protocol 774).
+4. In `velocity.toml`, enable the native transfer feature in the existing section:
 
-<a href="https://github.com/Chumb3x"><img src="https://images.weserv.nl/?url=avatars.githubusercontent.com/u/79834154?v=4&h=50&w=50&fit=cover&mask=circle&maxage=7d" alt="logo" align="center"></a>
-<a href="https://github.com/Hydoxl"><img src="https://images.weserv.nl/?url=avatars.githubusercontent.com/u/107579333?v=4&h=50&w=50&fit=cover&mask=circle&maxage=7d" alt="logo" align="center"></a>
-<a href="https://github.com/ItzErpandX"><img src="https://images.weserv.nl/?url=avatars.githubusercontent.com/u/84748484?v=4?s=400?v=4&h=50&w=50&fit=cover&mask=circle&maxage=7d" alt="logo" align="center"></a>
+```toml
+[advanced]
+accepts-transfers = true
+```
 
-## Building
-If you want to build your own version of Sonar, please take a look at the [Sonar building documentation](https://docs.jonesdev.xyz/development/building).
-<br>
-You can also take a look at the [gradle documentation](https://docs.gradle.org/current/userguide/userguide.html) for a better understanding of Gradle.
+5. Start Velocity. Configure the existing transfer block in `plugins/sonar/config.yml`:
 
-## Contributing
-If you are interested in contributing, you can check out the [Contributing Guidelines](https://github.com/jonesdevelopment/sonar/blob/main/.github/CONTRIBUTING.md) for detailed instructions.
+```yaml
+verification:
+  transfer:
+    enabled: true
+    use-handshake-hostname: true
+    use-original-port: true
+    destination-host: ""
+    destination-port: 25565
+```
 
-## License
-Sonar is licensed under the [GNU General Public License 3.0](https://www.gnu.org/licenses/gpl-3.0.en.html).
+If you use an SRV record, load balancer or a different public endpoint, explicitly set the public hostname and port and disable `use-handshake-hostname` when needed. Never specify a private backend address as the client transfer destination. Configure normal Velocity forwarding, and firewall the backend from direct public access. If native transfers are disabled, the original successful-verification reconnect message remains available.
 
-## Credits
-- Special thanks to the [contributors of Sonar](https://github.com/jonesdevelopment/sonar/graphs/contributors).
+### Trusted nicknames
+
+Edit `plugins/sonar/whitelist.yml` (created automatically):
+
+```yaml
+names:
+  - PlayerOne
+  - Admin_2
+```
+
+Empty list: `names: []`. Names are exact and case-insensitive. On upgrade, the old `whitelist.names` property is migrated once. A separate existing YAML file is authoritative.
+
+Other switches remain in `plugins/sonar/extended.properties`:
+
+```properties
+whitelist.enabled=true
+whitelist.allow-offline-mode=false
+route.default=
+```
+
+**Security:** A trusted name bypasses Sonar after the login-start packet, but does not bypass Velocity's own authentication. Nicknames are not authenticated in offline mode; a player can impersonate a listed nickname. Offline-mode exemption is disabled by default; only explicitly enable it on a closed, trusted network. Incoming connections can still be counted before a nickname is known.
+
+### Backend routing
+
+Use server names registered in `velocity.toml`, not IP addresses:
+
+```properties
+route.default=lobby,survival
+route.host.play.example.org=survival,lobby
+```
+
+Unregistered server names are skipped. A missing valid route leaves the original Velocity selection unchanged. For connection failures to registered servers, use Velocity's native `try` and `forced-hosts`. Trusted players retain native routing.
+
+### Commands
+
+| Command | Purpose |
+| --- | --- |
+| `/sonarext` | Extension status |
+| `/sonarext reload` | Reload `extended.properties` and `whitelist.yml` |
+| `/sonar reload` | Reload original Sonar configuration |
+| `/sonar statistics` | Original Sonar stats |
+| `/sonar blacklist`, `/sonar verified` | Original administrative controls |
+
+The extension command requires `sonar.extended.admin`.
+
+## Инструкция
+
+1. Скачай JAR из раздела [Releases](https://github.com/Novtyx/sonar-extended/releases), останови Velocity и замени старый Sonar (не оставляй два JAR одновременно).
+2. Используй Java 21. В существующей секции `[advanced]` файла `velocity.toml` установи `accepts-transfers = true`.
+3. В первом блоке конфигурации выше показаны параметры трансфера. По умолчанию клиент переподключается к публичному адресу Velocity, после чего прокси направляет его на backend.
+4. В `plugins/sonar/whitelist.yml` перечисли ники в YAML-списке `names`:
+
+```yaml
+names:
+  - Nick1
+  - Nick2
+  - Admin_3
+```
+
+5. После редактирования выполни `/sonarext reload`. Старый список автоматически переносится в отдельный YAML один раз. Для очистки используй `names: []`.
+6. В `extended.properties` можно задать `route.default=lobby,survival` и маршруты `route.host.play.example.org=survival,lobby`. Имена должны совпадать с зарегистрированными backend-серверами в Velocity.
+
+**Важно:** в `online-mode=false` ник можно подделать. Поэтому исключения по никам в offline-режиме по умолчанию отключены. Не включай `whitelist.allow-offline-mode=true` на открытом сервере. Не открывай приватные backend-порты напрямую в интернет.
+
+[Подробная инструкция на русском](../packaging/README_RU.txt)
+
+## Build and verification
+
+The published artifact is a verified overlay of the pinned official Sonar release: the modified Java sources are compiled against real Velocity with Java 17 ABI using JDK 21, unchanged upstream classes are preserved, and pinned runtime libraries are bundled.
+
+```bash
+python packaging/fetch-dependencies.py
+python packaging/build-overlay.py "/path/to/jdk-21/bin"
+```
+
+The build produces `dist/Sonar-Extended-Velocity.jar`. The fetch script validates SHA-256 for each input. A complete source tree is available here; upstream's normal Gradle build remains in the project, but the release uses the overlay build so it does not depend on unavailable snapshot repositories. See [Third-party notices](../packaging/THIRD_PARTY.txt).
+
+**Verified:** 44 automated configuration/routing/transfer assertions, native startup and real loopback backend connections on both tested Velocity builds, whitelist bypass, valid YAML reload, invalid reload retaining the previous list, and verified transfer-intent reconnect.
+
+**Not verified:** a complete manual Java-client CAPTCHA pass, Bedrock behavior, other third-party plugin combinations and production deployment. These tests are not a guarantee of immunity to bot attacks.
+
+## Credits and license
+
+Based on [jonesdevelopment/sonar](https://github.com/jonesdevelopment/sonar) by Jones Development and the Sonar contributors. Original authorship and GPL licensing are retained. The project is distributed under [GPL-3.0](../LICENSE); bundled dependency notices and source references are in `packaging/`. No upstream endorsement is implied.

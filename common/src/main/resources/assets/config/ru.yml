@@ -152,18 +152,20 @@ verification:
     # Если ваш сервер позволяет игрокам Bedrock присоединяться через Geyser, убедитесь, что вы настроили
     # TransferTool для Geyser, чтобы игроки Bedrock перенаправлялись на правильный сервер.
     # https://github.com/onebeastchris/TransferTool
-    enabled: false
+    enabled: true
     # При использовании прокси с forced hosts Sonar может использовать имя хоста,
     # с которого игрок изначально подключился (из handshake-пакета), в качестве
     # адреса назначения при передаче.
     # Отключите эту опцию, если ваши forced hosts используются только для внутренней
     # маршрутизации и вы хотите, чтобы все игроки перенаправлялись на настроенный
     # destination-host.
-    use-handshake-hostname: false
+    use-handshake-hostname: true
+    # Sonar Extended: preserve the client handshake port when using its hostname.
+    use-original-port: true
     # На какой сервер должен Sonar переместить игрока после прохождения проверки?
     # Введите IP-адрес сервера, который обычно используется игроками для подключения к вашему серверу.
     # Например, вы можете указать "mc.hypixel.net" или прямой IP-адрес, например "1.1.1.1"
-    destination-host: "play.my-server.com"
+    destination-host: ""
     # Какой порт должен использовать Sonar при перемещении игрока на исходный сервер?
     # Если ваш сервер не требует порта для подключения, вы можете оставить это как 25565.
     # Если вы используете forced hosts (use-handshake-hostname: true), укажите порт,

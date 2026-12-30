@@ -32,3 +32,10 @@ gradlew*
 *.log
 *.svg
 *.txt
+
+# Sonar Extended release build inputs and local outputs
+.build-deps/
+.gradle-home/
+dist/
+!packaging/*.txt
+!packaging/licenses/*.txt

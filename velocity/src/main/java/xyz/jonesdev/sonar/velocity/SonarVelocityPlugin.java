@@ -24,6 +24,7 @@ import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
 import lombok.Getter;
+import xyz.jonesdev.sonar.velocity.extended.ExtendedRuntime;
 import org.bstats.velocity.Metrics;
 import org.slf4j.Logger;
 
@@ -52,6 +53,7 @@ public final class SonarVelocityPlugin {
   public void handle(final ProxyInitializeEvent event) {
     bootstrap = new SonarVelocity(this);
     bootstrap.initialize();
+    ExtendedRuntime.initialize(this);
   }
 
   @Subscribe

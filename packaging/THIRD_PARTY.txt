@@ -1,0 +1,12 @@
+Based on Sonar 2.1.55 (GPL-3.0-or-later), Jones Development and Sonar contributors.
+Original Git tag: https://github.com/jonesdevelopment/sonar/tree/2.1.55
+Embedded dependencies, original authors and licenses:
+Simple-YAML 1.8.4 GPL-3.0: https://github.com/Carleslc/Simple-YAML/tree/1.8.4
+Gson 2.11.0 Apache-2.0: https://github.com/google/gson/tree/gson-parent-2.11.0
+Caffeine 3.2.3 Apache-2.0: https://github.com/ben-manes/caffeine
+ORMLite 6.1 ISC: https://github.com/j256/ormlite-jdbc
+JHLabs Filters 2.0.235-1 Apache-2.0: https://github.com/axet/jhlabs
+Actual release licenses are retained in META-INF/sonar-extended-licenses.
+Velocity and Lombok are build/test inputs only, not bundled.
+Build: Python 3, curl, JDK 21; run python packaging/fetch-dependencies.py then
+python packaging/build-overlay.py "<JDK 21 bin directory>".

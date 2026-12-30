@@ -1,6 +1,6 @@
 {
   "id": "sonar",
-  "name": "Sonar",
+  "name": "Sonar Extended",
   "version": "$version",
   "description": "$description",
   "url": "$url",
